@@ -1,65 +1,16 @@
+local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet';
+
 {
+  local deployment = k.apps.v1.deployment,
+  local container = k.core.v1.container,
+  local containerPort = k.core.v1.containerPort,
+  local service = k.core.v1.service,
+
   new(name, port):: {
-    deployment: {
-      apiVersion: 'apps/v1',
-      kind: 'Deployment',
-      metadata: {
-        name: name,
-      },
-      spec: {
-        minReadySeconds: 10,
-        replicas: 1,
-        revisionHistoryLimit: 10,
-        selector: {
-          matchLabels: {
-            name: name,
-          },
-        },
-        template: {
-          metadata: {
-            labels: {
-              name: name,
-            },
-          },
-          spec: {
-            containers: [
-              {
-                image: 'prom/prometheus',
-                imagePullPolicy: 'IfNotPresent',
-                name: name,
-                ports: [
-                  {
-                    containerPort: port,
-                    name: 'api',
-                  },
-                ],
-              },
-            ],
-          },
-        },
-      },
+    deployment: 
+      deployment.new(name, replicas=1, containers=[ 
+        container.new(name, "prom/prometheus") + container.withPorts( containerPort.newNamed(name="api", containerPort=port)),
+       ]),
     },
-    service: {
-      apiVersion: 'v1',
-      kind: 'Service',
-      metadata: {
-        labels: {
-          name: name,
-        },
-        name: name,
-      },
-      spec: {
-        ports: [
-          {
-            name: 'prometheus-api',
-            port: port,
-            targetPort: port,
-          },
-        ],
-        selector: {
-          name: name,
-        },
-      },
-    },
-  },
+    service: k.util.serviceFor(self.deployment) + service.mixin.spec.withType("NodePort"),
 }
