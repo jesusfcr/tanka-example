@@ -1,0 +1,15 @@
+{
+  "apiVersion": "tanka.dev/v1alpha1",
+  "kind": "Environment",
+  "metadata": {
+    "name": "environments/prom-grafana/prod"
+  },
+  "spec": {
+    "contextNames": [
+      "k3d-vulcan"
+    ],
+    "namespace": "prom-grafana-prod",
+    "resourceDefaults": {},
+    "expectVersions": {}
+  }
+}
