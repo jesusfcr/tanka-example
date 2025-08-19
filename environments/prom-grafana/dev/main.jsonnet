@@ -1,14 +1,14 @@
-(import "prom-grafana/prom-grafana.libsonnet") +
+(import 'prom-grafana/prom-grafana.libsonnet') +
 {
   promgrafana+: {
     prometheus+: {
       deployment+: {
         metadata+: {
           labels+: {
-            env: "dev"
-          }
-        }
-      }
-    }
-  }
+            env: 'dev',
+          },
+        },
+      },
+    },
+  },
 }

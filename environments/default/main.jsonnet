@@ -4,12 +4,12 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
   _config:: {
     grafana: {
       port: 3000,
-      name: "grafana",
+      name: 'grafana',
     },
     prometheus: {
       port: 9090,
-      name: "prometheus"
-    }
+      name: 'prometheus',
+    },
   },
 
   local deployment = k.apps.v1.deployment,
@@ -24,14 +24,14 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
       + container.withPorts(containerPort.newNamed(name='ui', containerPort=$._config.grafana.port)),
     ]),
     service: k.util.serviceFor(self.deployment) + service.mixin.spec.withType('NodePort'),
-    },
+  },
 
-    // Prometheus
+  // Prometheus
   prometheus: {
-    deployment: deployment.new($._config.prometheus.name, replicas=1, containers=[ 
-        container.new($._config.prometheus.name, "prom/prometheus")
-        + container.withPorts( containerPort.newNamed(name="api", containerPort=$._config.prometheus.port) ),
-       ]),
+    deployment: deployment.new($._config.prometheus.name, replicas=1, containers=[
+      container.new($._config.prometheus.name, 'prom/prometheus')
+      + container.withPorts(containerPort.newNamed(name='api', containerPort=$._config.prometheus.port)),
+    ]),
     service: k.util.serviceFor(self.deployment),
-    },
+  },
 }

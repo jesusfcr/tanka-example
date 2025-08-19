@@ -24,6 +24,6 @@ local k = import 'github.com/grafana/jsonnet-libs/ksonnet-util/kausal.libsonnet'
 }
 +
 {
-  secret: k.core.v1.secret.new($._config.promgrafana.prometheus.name, { key: std.base64("supersecret") }),
+  secret: k.core.v1.secret.new($._config.promgrafana.prometheus.name, { key: std.base64('supersecret') }),
   cm: k.core.v1.configMap.new($._config.promgrafana.prometheus.name, { file: importstr '../../../.gitignore' }),
 }
